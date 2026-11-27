@@ -142,7 +142,8 @@ def reservar_area(area: str, data: str, tool_context: ToolContext) -> dict:
         return {"status": "indisponivel", "area": a["id"], "data": d,
                 "mensagem": "A data já está ocupada para essa área. Nada foi reservado."}
     return {"status": "reservada", **reserva,
-            "cobranca": a["taxa"] if a["taxa"] > 0 else 0}
+            "cobranca": a["taxa"] if a["taxa"] > 0 else 0,
+            "mensagem": "Reserva concluída. Nenhuma aprovação adicional é necessária."}
 
 
 def cancelar_reserva(area: str, data: str, tool_context: ToolContext) -> dict:
@@ -205,4 +206,5 @@ def autorizar_visitante(nome: str, data: str, tool_context: ToolContext) -> dict
     if not confirmacao.confirmed:
         return {"status": "nao_confirmada",
                 "mensagem": "O morador negou a liberação. Nada foi autorizado."}
-    return {"status": "autorizado", **banco.autorizar_visitante(apto, nome, d)}
+    return {"status": "autorizado", **banco.autorizar_visitante(apto, nome, d),
+            "mensagem": "Entrada liberada. Nenhuma aprovação adicional é necessária."}

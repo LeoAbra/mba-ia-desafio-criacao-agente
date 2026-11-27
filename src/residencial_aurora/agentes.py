@@ -12,11 +12,24 @@ from __future__ import annotations
 
 from google.adk.agents import LlmAgent
 from google.adk.apps import App
+from google.adk.models.google_llm import Gemini
 from google.adk.tools.agent_tool import AgentTool
+from google.genai import types
 
 from . import ferramentas as f
 from .config import APP_NAME, MODELO
 from .regulamento import indice, ler_capitulo_do_regulamento
+
+def _modelo() -> Gemini:
+    """Gemini com novas tentativas para sobrecarga temporária (429/5xx)."""
+    return Gemini(
+        model=MODELO,
+        retry_options=types.HttpRetryOptions(
+            attempts=6, initial_delay=2, max_delay=30, exp_base=2,
+            http_status_codes=[429, 500, 502, 503, 504],
+        ),
+    )
+
 
 REGRAS_COMUNS = """
 Regras que você sempre segue:
@@ -26,12 +39,16 @@ Regras que você sempre segue:
 - Use sempre as tools para ler ou gravar reservas e visitantes. Nunca invente
   códigos, reservas ou visitantes.
 - Datas sempre no formato AAAA-MM-DD ao chamar as tools.
+- Relate o resultado da última tool: status "aguardando_confirmacao" significa que
+  falta a aprovação pelo aplicativo; status "reservada" ou "autorizado" significa
+  que já foi concluído, então diga isso e não peça nova aprovação. Não cite os
+  nomes técnicos de status para o morador.
 - Responda em português, de forma breve.
 """
 
 especialista_reservas = LlmAgent(
     name="especialista_reservas",
-    model=MODELO,
+    model=_modelo(),
     description=(
         "Reservas das áreas comuns (salão de festas, churrasqueira, quadra): "
         "consultar disponibilidade, listar, criar e cancelar reservas do morador."
@@ -60,7 +77,7 @@ especialista_reservas = LlmAgent(
 
 especialista_visitantes = LlmAgent(
     name="especialista_visitantes",
-    model=MODELO,
+    model=_modelo(),
     description="Autorização de entrada de visitantes e consulta dos visitantes autorizados do morador.",
     instruction=f"""Você é o especialista em visitantes da portaria do Residencial Aurora.
 {REGRAS_COMUNS}
@@ -75,7 +92,7 @@ especialista_visitantes = LlmAgent(
 
 especialista_regulamento = LlmAgent(
     name="especialista_regulamento",
-    model=MODELO,
+    model=_modelo(),
     description="Responde dúvidas sobre o regulamento interno do condomínio.",
     instruction=f"""Você responde dúvidas sobre o regulamento interno do Residencial Aurora.
 Escolha no índice abaixo o capítulo do assunto da pergunta e leia só ele com
@@ -91,7 +108,7 @@ que não respondem à pergunta. Responda em português, de forma breve.
 
 assistente_aurora = LlmAgent(
     name="assistente_aurora",
-    model=MODELO,
+    model=_modelo(),
     description="Assistente virtual dos moradores do Residencial Aurora.",
     instruction=f"""Você é o assistente virtual do Residencial Aurora no aplicativo dos moradores.
 {REGRAS_COMUNS}

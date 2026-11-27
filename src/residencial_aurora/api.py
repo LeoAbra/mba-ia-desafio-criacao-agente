@@ -126,11 +126,21 @@ def _texto(evento) -> str:
 
 async def _executar(session_id: str, apto: str, mensagem: types.Content) -> dict:
     textos: list[str] = []
-    async for evento in rt.runner.run_async(
-        user_id=apto, session_id=session_id, new_message=mensagem
-    ):
-        if t := _texto(evento):
-            textos.append(t)
+    try:
+        async for evento in rt.runner.run_async(
+            user_id=apto, session_id=session_id, new_message=mensagem
+        ):
+            if t := _texto(evento):
+                textos.append(t)
+    except Exception:
+        # Falha do modelo (ex.: Gemini sobrecarregado mesmo após as novas
+        # tentativas). Nenhuma regra depende disso: o que já foi gravado foi
+        # gravado pelas tools, e pendências continuam pendentes.
+        log.exception("Falha ao executar o agente na sessão %s", session_id)
+        raise HTTPException(
+            status_code=503,
+            detail="O assistente está temporariamente indisponível. Tente novamente.",
+        )
     sessao = await rt.obter_sessao(session_id)
     return {
         "resposta": "\n".join(textos).strip(),

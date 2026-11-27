@@ -43,7 +43,7 @@ morador ──HTTP──> FastAPI (api.py) ──> Runner (App + SqliteSessionSe
 
 Todas as leituras e gravações de reservas e visitantes passam por tools em [`ferramentas.py`](src/residencial_aurora/ferramentas.py), que acessam o SQLite em [`banco.py`](src/residencial_aurora/banco.py). O modelo nunca lê nem grava dados por conta própria.
 
-Modelo: `gemini-flash-latest` em todos os agentes (alias do Google AI Studio para o Flash estável mais recente), trocável pela variável `AURORA_MODELO`.
+Modelo: `gemini-3.1-flash-lite` em todos os agentes (o Flash-Lite mais barato liberado para projetos novos no Google AI Studio), trocável pela variável `AURORA_MODELO`.
 
 Armazenamento: SQLite, sem serviço externo. `var/condominio.db` guarda os dados do condomínio, e `var/sessoes.db` guarda as sessões do ADK (`SqliteSessionService`).
 
@@ -107,7 +107,7 @@ cp .env.example .env
 | Variável | Obrigatória | Descrição |
 |---|---|---|
 | `GOOGLE_API_KEY` | sim | Chave do Google AI Studio usada pelos modelos Gemini. |
-| `AURORA_MODELO` | não | Modelo Gemini dos agentes. Padrão: `gemini-flash-latest`. |
+| `AURORA_MODELO` | não | Modelo Gemini dos agentes. Padrão: `gemini-3.1-flash-lite`. |
 
 ### Instalar
 

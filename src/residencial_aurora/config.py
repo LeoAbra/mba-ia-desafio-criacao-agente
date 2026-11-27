@@ -19,4 +19,4 @@ BANCO_SESSOES = VAR / "sessoes.db"
 APP_NAME = "residencial_aurora"
 
 # Modelo Gemini de cada agente (configurável pelo .env).
-MODELO = os.getenv("AURORA_MODELO") or "gemini-flash-latest"
+MODELO = os.getenv("AURORA_MODELO") or "gemini-3.1-flash-lite"
